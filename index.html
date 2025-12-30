@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - RED-X MAILER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary-red: #ff2d55;
+            --red-glow: 0 0 20px rgba(255, 45, 85, 0.3);
+            --dark: #0a0a1a;
+            --darker: #050510;
+            --glass-bg: rgba(10, 12, 28, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --neon-glow: 0 0 20px rgba(0, 212, 255, 0.2);
+            --sidebar-width: 16rem;
+            --crystal-gradient: linear-gradient(135deg, #ff2d55 0%, #8a2be2 50%, #00d4ff 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #050510 0%, #0a0a1a 50%, #151530 100%);
+            background-attachment: fixed;
+            color: #e0e0ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 45, 85, 0.3) rgba(10, 10, 26, 0.8);
+        }
+
+        *::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: rgba(10, 10, 26, 0.8);
+            border-radius: 4px;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #ff2d55, #8a2be2);
+            border-radius: 4px;
+        }
+
+        /* Glass Morphism Effects */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                var(--red-glow);
+        }
+
+        .glass-card {
+            background: rgba(16, 18, 37, 0.6);
+            backdrop-filter: blur(15px) saturate(180%);
+            -webkit-backdrop-filter: blur(15px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            box-shadow: 
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+                0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(255, 45, 85, 0.3);
+            box-shadow: 
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+                0 25px 50px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(255, 45, 85, 0.2);
+        }
+
+        /* Liquid Crystal Gradients */
+        .gradient-red {
+            background: linear-gradient(135deg, #ff2d55 0%, #ff0066 50%, #ff0088 100%);
+        }
+
+        .gradient-blue {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 50%, #8a2be2 100%);
+        }
+
+        .gradient-purple {
+            background: linear-gradient(135deg, #8a2be2 0%, #ff00ff 50%, #ff2d55 100%);
+        }
+
+        /* Neon Effects */
+        .neon-border-red {
+            position: relative;
+            border: 1px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .neon-border-red::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff2d55, #ff0066, #ff0088, #ff2d55);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0.5;
+            animation: neonFlow 3s ease-in-out infinite alternate;
+        }
+
+        .neon-glow-red {
+            box-shadow: 0 0 15px rgba(255, 45, 85, 0.5);
+        }
+
+        /* Animations */
+        @keyframes neonFlow {
+            0%, 100% {
+                opacity: 0.5;
+                filter: blur(5px);
+            }
+            50% {
+                opacity: 0.8;
+                filter: blur(10px);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Notification System */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            animation: slideInLeft 0.3s ease-out;
+            max-width: 400px;
+        }
+
+        .notification-content {
+            background: rgba(10, 12, 28, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 45, 85, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), var(--red-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notification-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--crystal-gradient);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: rgba(10, 12, 28, 0.9);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 24px 0;
+            overflow-y: auto;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 0 24px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 16px 24px;
+            color: #a0a0c0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            margin: 4px 12px;
+            border-radius: 12px;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 45, 85, 0.1);
+            color: #ffffff;
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(255, 45, 85, 0.2), rgba(138, 43, 226, 0.2));
+            color: #ffffff;
+            border-left: 3px solid #ff2d55;
+        }
+
+        .nav-link i {
+            width: 24px;
+            margin-right: 16px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #ff2d55 0%, #ff0066 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 45, 85, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 45, 85, 0.1);
+            color: #ff2d55;
+            border: 1px solid rgba(255, 45, 85, 0.3);
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 45, 85, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 45, 85, 0.2);
+        }
+
+        /* Tables */
+        .table-container {
+            background: rgba(16, 18, 37, 0.6);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: linear-gradient(90deg, rgba(255, 45, 85, 0.1), rgba(138, 43, 226, 0.1));
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-row {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .table-row:hover {
+            background: rgba(255, 45, 85, 0.05);
+        }
+
+        /* Form Elements */
+        .form-input {
+            background: rgba(16, 18, 37, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: #ffffff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #ff2d55;
+            box-shadow: 0 0 0 3px rgba(255, 45, 85, 0.1);
+        }
+
+        /* DROPDOWN FIXES */
+        select.form-select,
+        select option {
+            color: #ffffff !important;
+            background: rgba(16, 18, 37, 0.95) !important;
+        }
+
+        select.form-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23ffffff' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 20px center !important;
+            background-size: 16px !important;
+            padding-right: 50px !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            appearance: none !important;
+        }
+
+        select.form-select option {
+            color: #ffffff !important;
+            background: rgba(16, 18, 37, 0.95) !important;
+            padding: 12px !important;
+        }
+
+        select.form-select:focus option {
+            background: rgba(255, 45, 85, 0.2) !important;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .badge-success {
+            background: rgba(0, 255, 136, 0.1);
+            color: #00ff88;
+            border-color: rgba(0, 255, 136, 0.3);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .badge-warning {
+            background: rgba(255, 170, 0, 0.1);
+            color: #ffaa00;
+            border-color: rgba(255, 170, 0, 0.3);
+            box-shadow: 0 0 10px rgba(255, 170, 0, 0.2);
+        }
+
+        .badge-danger {
+            background: rgba(255, 45, 117, 0.1);
+            color: #ff2d75;
+            border-color: rgba(255, 45, 117, 0.3);
+            box-shadow: 0 0 10px rgba(255, 45, 117, 0.2);
+        }
+
+        .badge-info {
+            background: rgba(0, 179, 255, 0.1);
+            color: #00b3ff;
+            border-color: rgba(0, 179, 255, 0.3);
+            box-shadow: 0 0 10px rgba(0, 179, 255, 0.2);
+        }
+
+        /* Modal Effects */
+        .modal-overlay {
+            background: rgba(5, 5, 16, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                var(--red-glow);
+            animation: modalEnter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalEnter {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff2d55, #8a2be2, #00d4ff);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                width: 280px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+            }
+
+            .glass-card {
+                backdrop-filter: blur(10px);
+            }
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        /* Header */
+        .main-header {
+            background: rgba(10, 12, 28, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 20px 32px;
+            margin-bottom: 24px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            background: rgba(255, 45, 85, 0.1);
+            border: 1px solid rgba(255, 45, 85, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            color: #ff2d55;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+
+        /* Custom Utilities */
+        .text-gradient-red {
+            background: linear-gradient(135deg, #ff2d55, #ff0066);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .crystal-accent {
+            position: relative;
+        }
+
+        .crystal-accent::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--crystal-gradient);
+            border-radius: 2px;
+            opacity: 0.7;
+        }
+
+        /* Loading States */
+        .loading-shimmer {
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.03) 25%,
+                rgba(255, 255, 255, 0.08) 37%,
+                rgba(255, 255, 255, 0.03) 63%
+            );
+            background-size: 400% 100%;
+            animation: shimmer 1.4s ease infinite;
+        }
+
+        /* Alert System Container */
+        #notificationContainer {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <!-- Animated Background -->
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-red-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-4000"></div>
+        </div>
+
+        <div class="glass-panel max-w-md w-full p-8 relative z-10 float-animation">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-20 h-20 gradient-red rounded-2xl mb-6 neon-glow-red">
+                    <i class="fas fa-shield-alt text-white text-3xl"></i>
+                </div>
+                <h1 class="text-4xl font-bold text-gradient-red mb-2 font-space">RED-X MAILER</h1>
+                <p class="text-gray-400 font-light">Administration Portal</p>
+                <div class="mt-6 text-sm text-gray-400 glass-card p-4 rounded-xl">
+                    <i class="fas fa-lock mr-2" style="color: #ff2d55;"></i>
+                    <span class="font-medium" style="color: #ff2d55;">Restricted access.</span> Authorized personnel only.
+                </div>
+            </div>
+            
+            <div id="loginAlert" class="mb-6"></div>
+            
+            <form id="adminLoginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-3">Admin Username</label>
+                    <input type="text" id="adminUser" value="admin" readonly 
+                           class="form-input bg-gray-900/50">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-3">Password</label>
+                    <input type="password" id="adminPassword" required placeholder="Enter admin password"
+                           class="form-input">
+                </div>
+                
+                <button type="submit" 
+                        class="btn-primary w-full py-4 text-lg font-semibold">
+                    <i class="fas fa-sign-in-alt mr-3"></i>
+                    Login to Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="dashboardPage" class="hidden min-h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 gradient-red rounded-xl flex items-center justify-center neon-glow-red">
+                        <i class="fas fa-shield-alt text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold text-white font-space">RED-X Admin</span>
+                        <div class="text-xs text-gray-400">Control Panel</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="flex-1">
+                <a href="#" onclick="loadSection('dashboard')" class="nav-link active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" onclick="loadSection('users')" class="nav-link">
+                    <i class="fas fa-users"></i>
+                    <span>User Management</span>
+                </a>
+                <a href="#" onclick="loadSection('userTypes')" class="nav-link">
+                    <i class="fas fa-tags"></i>
+                    <span>User Types</span>
+                </a>
+                <a href="#" onclick="loadSection('paymentMethods')" class="nav-link">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Payment Methods</span>
+                </a>
+                <a href="#" onclick="loadSection('createRedx')" class="nav-link">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Create RED-X User</span>
+                </a>
+                <a href="#" onclick="loadSection('pending')" class="nav-link">
+                    <i class="fas fa-clock"></i>
+                    <span>Pending Approvals</span>
+                </a>
+                <a href="#" onclick="loadSection('resets')" class="nav-link">
+                    <i class="fas fa-key"></i>
+                    <span>Password Resets</span>
+                </a>
+                <a href="#" onclick="loadSection('transactions')" class="nav-link">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transactions</span>
+                </a>
+                <a href="#" onclick="loadSection('walletLogs')" class="nav-link">
+                    <i class="fas fa-wallet"></i>
+                    <span>Wallet Logs</span>
+                </a>
+                <a href="#" onclick="loadSection('receipts')" class="nav-link">
+                    <i class="fas fa-receipt"></i>
+                    <span>All Receipts</span>
+                </a>
+                <a href="#" onclick="loadSection('settings')" class="nav-link">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            
+            <div class="p-6 border-t border-gray-800/50">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 gradient-red rounded-full flex items-center justify-center text-white font-bold">
+                        A
+                    </div>
+                    <div>
+                        <div id="adminName" class="font-semibold text-white text-sm">Administrator</div>
+                        <div class="text-xs text-gray-400">Admin Account</div>
+                    </div>
+                </div>
+                <a href="#" onclick="logout()" class="nav-link text-red-400 hover:text-red-300">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button onclick="toggleSidebar()" class="mobile-menu-btn">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                        <h1 id="pageTitle" class="text-2xl font-bold text-white font-space crystal-accent">Dashboard</h1>
+                    </div>
+                    
+                    <div class="flex items-center space-x-6">
+                        <div class="hidden md:flex items-center space-x-3 glass-card px-4 py-2 rounded-xl">
+                            <i class="fas fa-clock" style="color: #ff2d55;"></i>
+                            <span id="sessionTime" class="text-gray-300">Session active</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main>
+                <!-- Dashboard Section -->
+                <div id="dashboardSection" class="content-section space-y-8">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="glass-card p-6 stats-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-400">Total Users</p>
+                                    <h3 id="totalUsers" class="text-3xl font-bold text-white mt-2">0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-red-500/10 rounded-xl flex items-center justify-center neon-glow-red">
+                                    <i class="fas fa-users text-red-400 text-2xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-gray-800/50">
+                                <span class="text-sm text-gray-400"><i class="fas fa-user-check mr-2" style="color: #00ff88;"></i> Active users</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-6 stats-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-400">Total Balance</p>
+                                    <h3 id="totalBalance" class="text-3xl font-bold text-white mt-2">₹0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-green-500/10 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-wallet" style="color: #00ff88;" text-2xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-gray-800/50">
+                                <span class="text-sm text-gray-400"><i class="fas fa-rupee-sign mr-2" style="color: #00ff88;"></i> Across all users</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-6 stats-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-400">Pending Approvals</p>
+                                    <h3 id="pendingCount" class="text-3xl font-bold text-white mt-2">0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-yellow-500/10 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-clock" style="color: #ffaa00;" text-2xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-gray-800/50">
+                                <span class="text-sm text-gray-400"><i class="fas fa-hourglass-half mr-2" style="color: #ffaa00;"></i> Awaiting review</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-6 stats-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-400">Total Deposits</p>
+                                    <h3 id="totalDeposits" class="text-3xl font-bold text-white mt-2">₹0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-purple-500/10 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-exchange-alt" style="color: #8a2be2;" text-2xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-gray-800/50">
+                                <span class="text-sm text-gray-400"><i class="fas fa-chart-line mr-2" style="color: #8a2be2;"></i> All-time deposits</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-6 stats-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-400">User Types</p>
+                                    <h3 id="totalUserTypes" class="text-3xl font-bold text-white mt-2">0</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-pink-500/10 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-tags" style="color: #ff2d75;" text-2xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-gray-800/50">
+                                <span class="text-sm text-gray-400"><i class="fas fa-cubes mr-2" style="color: #ff2d75;"></i> Active plans</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-6 stats-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-400">Payment Methods</p>
+                                    <h3 id="activePaymentMethods" class="text-3xl font-bold text-white mt-2">2</h3>
+                                </div>
+                                <div class="w-14 h-14 bg-indigo-500/10 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-credit-card" style="color: #6366f1;" text-2xl"></i>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-gray-800/50">
+                                <span class="text-sm text-gray-400"><i class="fas fa-toggle-on mr-2" style="color: #6366f1;"></i> Available methods</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-card p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-xl font-semibold text-white font-space">Quick Actions</h3>
+                                <button onclick="loadDashboard()" class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <button onclick="loadSection('pending')" class="flex items-center justify-center space-x-3 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 py-4 px-4 rounded-xl transition-all duration-300 border border-yellow-500/20 hover:border-yellow-500/40">
+                                    <i class="fas fa-clock"></i>
+                                    <span class="font-medium">Review Pending</span>
+                                </button>
+                                <button onclick="showAdjustBalanceModal()" class="flex items-center justify-center space-x-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 py-4 px-4 rounded-xl transition-all duration-300 border border-red-500/20 hover:border-red-500/40">
+                                    <i class="fas fa-wallet"></i>
+                                    <span class="font-medium">Adjust Balance</span>
+                                </button>
+                                <button onclick="loadSection('createRedx')" class="flex items-center justify-center space-x-3 bg-green-500/10 hover:bg-green-500/20 text-green-400 py-4 px-4 rounded-xl transition-all duration-300 border border-green-500/20 hover:border-green-500/40">
+                                    <i class="fas fa-user-plus"></i>
+                                    <span class="font-medium">Create User</span>
+                                </button>
+                                <button onclick="loadSection('users')" class="flex items-center justify-center space-x-3 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 py-4 px-4 rounded-xl transition-all duration-300 border border-purple-500/20 hover:border-purple-500/40">
+                                    <i class="fas fa-users"></i>
+                                    <span class="font-medium">Manage Users</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-6">
+                            <h3 class="text-xl font-semibold text-white font-space mb-6">System Status</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-300">Auto-delete Expired Users</span>
+                                    <span class="badge badge-success">Active</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-300">PDF Receipt Generation</span>
+                                    <span class="badge badge-success">Enabled</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-300">Supabase Upload</span>
+                                    <span id="supabaseStatus" class="badge badge-success">Active</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-300">Session Management</span>
+                                    <span class="badge badge-success">Active</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Management Section -->
+                <div id="usersSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel">
+                        <div class="p-6 border-b border-gray-800/50">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-white font-space">User Management</h3>
+                                    <p class="text-sm text-gray-400 mt-1">Manage all registered users and their balances</p>
+                                </div>
+                                <div class="flex space-x-3 mt-4 sm:mt-0">
+                                    <button onclick="showAdjustBalanceModal()" 
+                                            class="btn-primary flex items-center space-x-3">
+                                        <i class="fas fa-wallet"></i>
+                                        <span>Adjust Balance</span>
+                                    </button>
+                                    <button onclick="loadUsers()" 
+                                            class="btn-secondary flex items-center space-x-3">
+                                        <i class="fas fa-sync-alt"></i>
+                                        <span>Refresh</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <div class="table-container">
+                                <table class="w-full">
+                                    <thead class="table-header">
+                                        <tr>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">User</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Contact</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Balance</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Status</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody" class="divide-y divide-gray-800/50">
+                                        <tr>
+                                            <td colspan="5" class="py-16 text-center">
+                                                <div class="flex flex-col items-center">
+                                                    <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                                    <p class="text-gray-400">Loading users...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Type Management Section -->
+                <div id="userTypesSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel">
+                        <div class="p-6 border-b border-gray-800/50">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-white font-space">User Type Management</h3>
+                                    <p class="text-sm text-gray-400 mt-1">Manage RED-X user types and pricing</p>
+                                </div>
+                                <div class="flex space-x-3 mt-4 sm:mt-0">
+                                    <button onclick="showAddUserTypeModal()" 
+                                            class="btn-primary flex items-center space-x-3">
+                                        <i class="fas fa-plus"></i>
+                                        <span>Add User Type</span>
+                                    </button>
+                                    <button onclick="loadUserTypes()" 
+                                            class="btn-secondary flex items-center space-x-3">
+                                        <i class="fas fa-sync-alt"></i>
+                                        <span>Refresh</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <div class="table-container">
+                                <table class="w-full">
+                                    <thead class="table-header">
+                                        <tr>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">User Type</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Rate (₹)</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Status</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Last Updated</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="userTypesTableBody" class="divide-y divide-gray-800/50">
+                                        <tr>
+                                            <td colspan="5" class="py-16 text-center">
+                                                <div class="flex flex-col items-center">
+                                                    <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                                    <p class="text-gray-400">Loading user types...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Methods Section -->
+                <div id="paymentMethodsSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel">
+                        <div class="p-6 border-b border-gray-800/50">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-white font-space">Payment Method Management</h3>
+                                    <p class="text-sm text-gray-400 mt-1">Configure payment methods for wallet recharge</p>
+                                </div>
+                                <button onclick="loadPaymentMethods()" 
+                                        class="btn-secondary flex items-center space-x-3 mt-4 sm:mt-0">
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6 space-y-6">
+                            <!-- UPI Payment Card -->
+                            <div class="glass-card p-6 border border-red-500/20">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-14 h-14 bg-red-500/10 rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-qrcode text-red-400 text-2xl"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold text-white text-lg">UPI Payment</h4>
+                                            <p class="text-sm text-gray-400">Accept payments via UPI</p>
+                                        </div>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="upiEnabled" onchange="updatePaymentMethod('UPI')" class="sr-only peer">
+                                        <div class="w-12 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+                                    </label>
+                                </div>
+                                
+                                <div class="space-y-5">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">UPI ID</label>
+                                        <input type="text" id="upiId" placeholder="Enter UPI ID (e.g., username@upi)" 
+                                               onchange="updatePaymentMethod('UPI')"
+                                               class="form-input">
+                                    </div>
+                                    
+                                    <div class="glass-card p-4 rounded-xl">
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">Current UPI ID</label>
+                                        <div id="upiIdDisplay" class="font-mono text-white p-3 bg-gray-900/50 rounded-lg border border-gray-800">Not set</div>
+                                    </div>
+                                    
+                                    <button onclick="savePaymentMethod('UPI')" 
+                                            class="btn-primary w-full py-4">
+                                        <i class="fas fa-save mr-3"></i>
+                                        <span>Save UPI Settings</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Binance Payment Card -->
+                            <div class="glass-card p-6 border border-yellow-500/20">
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="flex items-center space-x-4">
+                                        <div class="w-14 h-14 bg-yellow-500/10 rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-coins text-yellow-400 text-2xl"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold text-white text-lg">Binance Payment</h4>
+                                            <p class="text-sm text-gray-400">Accept cryptocurrency payments</p>
+                                        </div>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="binanceEnabled" onchange="updatePaymentMethod('BINANCE')" class="sr-only peer">
+                                        <div class="w-12 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-600"></div>
+                                    </label>
+                                </div>
+                                
+                                <div class="space-y-5">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">Binance ID</label>
+                                        <input type="text" id="binanceId" placeholder="Enter Binance ID" 
+                                               onchange="updatePaymentMethod('BINANCE')"
+                                               class="form-input">
+                                    </div>
+                                    
+                                    <div class="glass-card p-4 rounded-xl">
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">Current Binance ID</label>
+                                        <div id="binanceIdDisplay" class="font-mono text-white p-3 bg-gray-900/50 rounded-lg border border-gray-800">Not set</div>
+                                    </div>
+                                    
+                                    <button onclick="savePaymentMethod('BINANCE')" 
+                                            class="btn-secondary w-full py-4">
+                                        <i class="fas fa-save mr-3"></i>
+                                        <span>Save Binance Settings</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Create RED-X User Section -->
+                <div id="createRedxSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel">
+                        <div class="p-6 border-b border-gray-800/50">
+                            <h3 class="text-xl font-semibold text-white font-space">Admin Create RED-X User</h3>
+                            <p class="text-sm text-gray-400 mt-1">Create RED-X users on behalf of wallet holders</p>
+                        </div>
+                        
+                        <div class="p-6">
+                            <form id="adminRedxForm" class="space-y-8">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">Select User *</label>
+                                        <select id="adminRedxUser" required onchange="updateAdminUserBalance()"
+                                                class="form-select">
+                                            <option value="">-- select user --</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">User Balance</label>
+                                        <input type="text" id="adminUserBalance" readonly 
+                                               class="form-input bg-gray-900/50 font-semibold text-white">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">RED-X Username *</label>
+                                        <input type="text" id="adminRedxUsername" required placeholder="Enter RED-X username"
+                                               class="form-input">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">RED-X Password *</label>
+                                        <input type="password" id="adminRedxPassword" required placeholder="Enter password"
+                                               class="form-input">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">Expiry Date *</label>
+                                        <input type="date" id="adminRedxExpiry" required
+                                               class="form-input">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">Max Logins Per Day *</label>
+                                        <input type="number" id="adminRedxMaxLogins" min="1" value="1" required
+                                               class="form-input">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">Sending Limit *</label>
+                                        <select id="adminRedxSendingLimit" required
+                                                class="form-select">
+                                            <option value="50000">50,000 emails</option>
+                                            <option value="100000">100,000 emails</option>
+                                            <option value="150000">150,000 emails</option>
+                                            <option value="200000">200,000 emails</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">User Type *</label>
+                                        <select id="adminRedxUserType" required onchange="updateAdminRedxRate()"
+                                                class="form-select">
+                                            <option value="">-- select user type --</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">Rate (₹)</label>
+                                        <input type="text" id="adminRedxRate" readonly 
+                                               class="form-input bg-gray-900/50 font-semibold text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-3">Amount to Deduct</label>
+                                        <div id="adminAmountDisplay" class="glass-card p-6 rounded-xl text-center border border-red-500/20">
+                                            <span class="text-3xl font-bold text-gradient-red">₹0</span>
+                                            <p class="text-sm text-gray-400 mt-3">Will be deducted from user's wallet</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-8 border-t border-gray-800/50">
+                                    <div class="text-sm text-gray-400 mb-6 sm:mb-0">
+                                        <i class="fas fa-info-circle mr-3" style="color: #ff2d55;"></i>
+                                        Ensure user has sufficient balance before creation
+                                    </div>
+                                    <div class="flex space-x-4">
+                                        <button type="button" onclick="calculateAdminRedxPrice()"
+                                                class="btn-secondary flex items-center space-x-3">
+                                            <i class="fas fa-calculator"></i>
+                                            <span>Calculate Price</span>
+                                        </button>
+                                        <button type="button" onclick="createAdminRedxAccount()"
+                                                class="btn-primary flex items-center space-x-3">
+                                            <i class="fas fa-user-plus"></i>
+                                            <span>Create RED-X Account</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Approvals Section -->
+                <div id="pendingSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel">
+                        <div class="p-6 border-b border-gray-800/50">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-white font-space">Pending Approvals</h3>
+                                    <p class="text-sm text-gray-400 mt-1">Review and approve wallet recharge requests</p>
+                                </div>
+                                <button onclick="loadPendingTransactions()" 
+                                        class="btn-secondary flex items-center space-x-3 mt-4 sm:mt-0">
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <div class="table-container">
+                                <table class="w-full">
+                                    <thead class="table-header">
+                                        <tr>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Transaction</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">User</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Amount</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Proof</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Date</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pendingTableBody" class="divide-y divide-gray-800/50">
+                                        <tr>
+                                            <td colspan="6" class="py-16 text-center">
+                                                <div class="flex flex-col items-center">
+                                                    <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                                    <p class="text-gray-400">Loading pending transactions...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password Resets Section -->
+                <div id="resetsSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel">
+                        <div class="p-6 border-b border-gray-800/50">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-white font-space">Password Resets</h3>
+                                    <p class="text-sm text-gray-400 mt-1">Manage user password reset requests</p>
+                                </div>
+                                <button onclick="loadPasswordResets()" 
+                                        class="btn-secondary flex items-center space-x-3 mt-4 sm:mt-0">
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <div class="table-container">
+                                <table class="w-full">
+                                    <thead class="table-header">
+                                        <tr>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Date</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Username</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Contact</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Temp Password</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Status</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="resetsTableBody" class="divide-y divide-gray-800/50">
+                                        <tr>
+                                            <td colspan="6" class="py-16 text-center">
+                                                <div class="flex flex-col items-center">
+                                                    <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                                    <p class="text-gray-400">Loading password resets...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Section -->
+                <div id="transactionsSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel">
+                        <div class="p-6 border-b border-gray-800/50">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-white font-space">All Transactions</h3>
+                                    <p class="text-sm text-gray-400 mt-1">Complete transaction history</p>
+                                </div>
+                                <button onclick="loadAllTransactions()" 
+                                        class="btn-secondary flex items-center space-x-3 mt-4 sm:mt-0">
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <div class="table-container">
+                                <table class="w-full">
+                                    <thead class="table-header">
+                                        <tr>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">ID</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">User</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Type</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Amount</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Status</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transactionsTableBody" class="divide-y divide-gray-800/50">
+                                        <tr>
+                                            <td colspan="6" class="py-16 text-center">
+                                                <div class="flex flex-col items-center">
+                                                    <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                                    <p class="text-gray-400">Loading transactions...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wallet Logs Section -->
+                <div id="walletLogsSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel">
+                        <div class="p-6 border-b border-gray-800/50">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-white font-space">RED-X Wallet Deductions</h3>
+                                    <p class="text-sm text-gray-400 mt-1">Logs of wallet deductions for RED-X account creation</p>
+                                </div>
+                                <button onclick="loadWalletLogs()" 
+                                        class="btn-secondary flex items-center space-x-3 mt-4 sm:mt-0">
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <div class="table-container">
+                                <table class="w-full">
+                                    <thead class="table-header">
+                                        <tr>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Date</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">User</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">RED-X Username</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Type</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Amount</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Balance Change</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="walletLogsTableBody" class="divide-y divide-gray-800/50">
+                                        <tr>
+                                            <td colspan="6" class="py-16 text-center">
+                                                <div class="flex flex-col items-center">
+                                                    <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                                    <p class="text-gray-400">Loading wallet logs...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All Receipts Section -->
+                <div id="receiptsSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel">
+                        <div class="p-6 border-b border-gray-800/50">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <h3 class="text-xl font-semibold text-white font-space">All Receipts</h3>
+                                    <p class="text-sm text-gray-400 mt-1">PDF receipts for all RED-X account creations</p>
+                                </div>
+                                <button onclick="loadAllReceipts()" 
+                                        class="btn-secondary flex items-center space-x-3 mt-4 sm:mt-0">
+                                    <i class="fas fa-sync-alt"></i>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <div class="table-container">
+                                <table class="w-full">
+                                    <thead class="table-header">
+                                        <tr>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Date</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">User</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">RED-X Username</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">User Type</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Amount</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Status</th>
+                                            <th class="py-4 px-6 text-left text-xs font-semibold text-gray-300 uppercase tracking-wider">Receipt</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="receiptsTableBody" class="divide-y divide-gray-800/50">
+                                        <tr>
+                                            <td colspan="7" class="py-16 text-center">
+                                                <div class="flex flex-col items-center">
+                                                    <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                                    <p class="text-gray-400">Loading receipts...</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settingsSection" class="hidden content-section space-y-6">
+                    <div class="glass-panel p-8">
+                        <h3 class="text-xl font-semibold text-white font-space mb-8">Admin Settings</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-4">Admin Username</label>
+                                <input type="text" value="admin" readonly 
+                                       class="form-input bg-gray-900/50">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-4">Session Expiry</label>
+                                <input type="text" value="2 hours" readonly 
+                                       class="form-input bg-gray-900/50">
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-gray-800/50 pt-10">
+                            <h4 class="text-lg font-semibold text-white font-space mb-8">Change Admin Password</h4>
+                            
+                            <form id="changeAdminPasswordForm" class="space-y-8">
+                                <div>
+                                    <label for="currentAdminPassword" class="block text-sm font-medium text-gray-300 mb-4">Current Password</label>
+                                    <input type="password" id="currentAdminPassword" required
+                                           class="form-input">
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div>
+                                        <label for="newAdminPassword" class="block text-sm font-medium text-gray-300 mb-4">New Password</label>
+                                        <input type="password" id="newAdminPassword" required minlength="8"
+                                               class="form-input">
+                                    </div>
+                                    <div>
+                                        <label for="confirmAdminPassword" class="block text-sm font-medium text-gray-300 mb-4">Confirm New Password</label>
+                                        <input type="password" id="confirmAdminPassword" required minlength="8"
+                                               class="form-input">
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" 
+                                        class="btn-primary flex items-center space-x-4">
+                                    <i class="fas fa-key"></i>
+                                    <span>Change Password</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Adjust Balance Modal -->
+    <div id="adjustBalanceModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:p-0">
+            <div class="fixed inset-0 modal-overlay" onclick="hideAdjustBalanceModal()"></div>
+            <div class="relative modal-content max-w-md w-full">
+                <div class="p-8">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-xl font-semibold text-white font-space">Adjust User Balance</h3>
+                        <button onclick="hideAdjustBalanceModal()" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <form id="adjustBalanceForm" class="space-y-6">
+                        <div>
+                            <label for="adjustUsername" class="block text-sm font-medium text-gray-300 mb-3">Username</label>
+                            <input type="text" id="adjustUsername" required placeholder="Enter username"
+                                   class="form-input">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label for="adjustType" class="block text-sm font-medium text-gray-300 mb-3">Type</label>
+                                <select id="adjustType" required
+                                        class="form-select">
+                                    <option value="ADD">Add Balance</option>
+                                    <option value="SUBTRACT">Subtract Balance</option>
+                                    <option value="SET">Set Balance</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="adjustAmount" class="block text-sm font-medium text-gray-300 mb-3">Amount (₹)</label>
+                                <input type="number" id="adjustAmount" required min="0" step="0.01" placeholder="Enter amount"
+                                       class="form-input">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="adjustReason" class="block text-sm font-medium text-gray-300 mb-3">Reason</label>
+                            <textarea id="adjustReason" rows="3" required placeholder="Enter reason for adjustment"
+                                      class="form-input"></textarea>
+                        </div>
+                        
+                        <div class="flex space-x-4 pt-6">
+                            <button type="button" onclick="hideAdjustBalanceModal()"
+                                    class="btn-secondary flex-1">
+                                Cancel
+                            </button>
+                            <button type="submit"
+                                    class="btn-primary flex-1">
+                                Apply Adjustment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit User Type Modal -->
+    <div id="userTypeModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:p-0">
+            <div class="fixed inset-0 modal-overlay" onclick="hideUserTypeModal()"></div>
+            <div class="relative modal-content max-w-md w-full">
+                <div class="p-8">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 id="userTypeModalTitle" class="text-xl font-semibold text-white font-space">Add User Type</h3>
+                        <button onclick="hideUserTypeModal()" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <form id="userTypeForm" class="space-y-6">
+                        <input type="hidden" id="editUserTypeId">
+                        
+                        <div>
+                            <label for="userTypeName" class="block text-sm font-medium text-gray-300 mb-3">User Type Name *</label>
+                            <input type="text" id="userTypeName" required placeholder="e.g., SMTP LOGIN"
+                                   class="form-input">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label for="userTypeRate" class="block text-sm font-medium text-gray-300 mb-3">Rate (₹) *</label>
+                                <input type="number" id="userTypeRate" required min="0" step="0.01" placeholder="Enter rate"
+                                       class="form-input">
+                            </div>
+                            <div>
+                                <label for="userTypeStatus" class="block text-sm font-medium text-gray-300 mb-3">Status *</label>
+                                <select id="userTypeStatus" required
+                                        class="form-select">
+                                    <option value="AVAILABLE">AVAILABLE</option>
+                                    <option value="MAINTENANCE">MAINTENANCE</option>
+                                    <option value="NOT AVAILABLE">NOT AVAILABLE</option>
+                                    <option value="COMING SOON">COMING SOON</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-4 pt-6">
+                            <button type="button" onclick="hideUserTypeModal()"
+                                    class="btn-secondary flex-1">
+                                Cancel
+                            </button>
+                            <button type="submit"
+                                    class="btn-primary flex-1">
+                                Save User Type
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div id="transactionModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:p-0">
+            <div class="fixed inset-0 modal-overlay" onclick="hideTransactionModal()"></div>
+            <div class="relative modal-content max-w-2xl w-full">
+                <div class="p-8">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-xl font-semibold text-white font-space">Transaction Details</h3>
+                        <button onclick="hideTransactionModal()" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="transactionDetails" class="mb-8">
+                        Loading details...
+                    </div>
+                    
+                    <div class="mb-8">
+                        <label for="transactionNotes" class="block text-sm font-medium text-gray-300 mb-4">Admin Notes</label>
+                        <textarea id="transactionNotes" rows="3" placeholder="Add notes for this transaction"
+                                  class="form-input"></textarea>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button onclick="rejectTransaction()"
+                                class="btn-secondary flex-1 bg-gradient-to-r from-red-500 to-pink-600">
+                            <i class="fas fa-times mr-3"></i>Reject
+                        </button>
+                        <button onclick="approveTransaction()"
+                                class="btn-primary flex-1 bg-gradient-to-r from-green-500 to-teal-600">
+                            <i class="fas fa-check mr-3"></i>Approve
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screenshot Modal -->
+    <div id="screenshotModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:p-0">
+            <div class="fixed inset-0 modal-overlay" onclick="hideScreenshotModal()"></div>
+            <div class="relative modal-content max-w-4xl w-full">
+                <div class="p-8">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-xl font-semibold text-white font-space">Screenshot Proof</h3>
+                        <button onclick="hideScreenshotModal()" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="screenshotPreview" class="flex items-center justify-center min-h-64">
+                        <div class="text-center text-gray-400">
+                            <i class="fas fa-spinner fa-spin text-4xl mb-4"></i>
+                            <p class="text-lg">Loading screenshot...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbyk7ySEoVAxLC_mtgFrn6qwm6q0lWL25R5CSRaJoWALORY8CWwqMtUPGxoU3ZbGfHpA/exec';
+        const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSffyR1a-iR5QXyOOV0ShdBbMIn92N8Ban6KvNclTQOr9BKMvg/formResponse';
+        const FX = 83;
+        
+        // Supabase Configuration (UPDATE THESE WITH YOUR VALUES)
+        const SUPABASE_URL = "https://vhlymnexqsrasuobslep.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZobHltbmV4cXNyYXN1b2JzbGVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwNTU0MjAsImV4cCI6MjA4MjYzMTQyMH0.6PRw0zI6fDuMBekc6XOq6w8QqHC8XI1u0Ha32iLFCsk";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // State
+        let adminToken = sessionStorage.getItem('adminToken');
+        let currentAdmin = sessionStorage.getItem('adminUser');
+        let sessionTimer = null;
+        let currentTransactionId = null;
+        let userTypes = [];
+        let allUsers = [];
+        let paymentMethods = {
+            UPI: { id: '', enabled: true },
+            BINANCE: { id: '', enabled: true }
+        };
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminSession();
+            setupEventListeners();
+            startSessionTimer();
+            setupNavLinks();
+            setupMobileMenu();
+        });
+        
+        // Setup navigation links
+        function setupNavLinks() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+        
+        // Setup mobile menu
+        function setupMobileMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            const mobileBtn = document.querySelector('.mobile-menu-btn');
+            
+            if (mobileBtn) {
+                mobileBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                });
+            }
+        }
+        
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('active');
+        }
+        
+        // API calls
+        async function callAPI(action, data = {}) {
+            try {
+                const formData = new FormData();
+                formData.append('action', action);
+                formData.append('ip', 'admin_' + Date.now());
+                formData.append('userAgent', navigator.userAgent);
+                
+                if (adminToken && !['admin_login'].includes(action)) {
+                    formData.append('token', adminToken);
+                }
+                
+                Object.keys(data).forEach(key => {
+                    formData.append(key, data[key]);
+                });
+                
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return { success: false, error: 'Network error' };
+            }
+        }
+        
+        // Alert system - Updated for top-left notifications
+        function showAlert(message, type = 'info', duration = 5000) {
+            const container = document.getElementById('notificationContainer');
+            const alert = document.createElement('div');
+            
+            const typeColors = {
+                success: 'bg-gradient-to-r from-green-500/10 to-teal-500/10 border-green-500/20 text-green-400',
+                error: 'bg-gradient-to-r from-red-500/10 to-pink-500/10 border-red-500/20 text-red-400',
+                warning: 'bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border-yellow-500/20 text-yellow-400',
+                info: 'bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border-blue-500/20 text-blue-400'
+            };
+            
+            const icons = {
+                success: 'check-circle',
+                error: 'exclamation-circle',
+                warning: 'exclamation-triangle',
+                info: 'info-circle'
+            };
+            
+            alert.className = `notification ${typeColors[type]} border rounded-2xl p-5 mb-4 backdrop-blur-lg`;
+            alert.innerHTML = `
+                <div class="notification-content">
+                    <div class="flex items-center">
+                        <i class="fas fa-${icons[type]} mr-4 text-xl"></i>
+                        <span class="flex-1 font-medium">${message}</span>
+                        <button onclick="this.parentElement.parentElement.parentElement.remove()" class="ml-4 text-gray-400 hover:text-white">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(alert);
+            
+            if (duration > 0) {
+                setTimeout(() => {
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(-20px)';
+                    setTimeout(() => alert.remove(), 300);
+                }, duration);
+            }
+        }
+        
+        function showLoginAlert(message, type = 'error') {
+            const container = document.getElementById('loginAlert');
+            const typeColors = {
+                success: 'bg-gradient-to-r from-green-500/10 to-teal-500/10 border-green-500/20 text-green-400',
+                error: 'bg-gradient-to-r from-red-500/10 to-pink-500/10 border-red-500/20 text-red-400'
+            };
+            
+            container.innerHTML = `
+                <div class="${typeColors[type]} border rounded-2xl p-4 backdrop-blur-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle mr-3"></i>
+                        <span class="font-medium">${message}</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Session management
+        async function checkAdminSession() {
+            if (adminToken && currentAdmin) {
+                const result = await callAPI('admin_validate', { token: adminToken });
+                if (result.success) {
+                    showDashboard();
+                } else {
+                    logout();
+                }
+            }
+        }
+        
+        function showDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.remove('hidden');
+            document.getElementById('adminName').textContent = currentAdmin;
+            loadDashboard();
+            loadUserTypes();
+            loadPaymentMethods();
+        }
+        
+        // Event listeners
+        function setupEventListeners() {
+            // Admin login
+            document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const adminUser = document.getElementById('adminUser').value;
+                const password = document.getElementById('adminPassword').value;
+                
+                const btn = e.target.querySelector('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-3"></i> Logging in...';
+                btn.disabled = true;
+                
+                const result = await callAPI('admin_login', { adminUser, password });
+                
+                if (result.success) {
+                    adminToken = result.token;
+                    currentAdmin = result.adminUser;
+                    sessionStorage.setItem('adminToken', adminToken);
+                    sessionStorage.setItem('adminUser', currentAdmin);
+                    showAlert('Admin login successful', 'success');
+                    showDashboard();
+                } else {
+                    showLoginAlert(result.error, 'error');
+                }
+                
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+            
+            // Adjust balance form
+            document.getElementById('adjustBalanceForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = document.getElementById('adjustUsername').value;
+                const type = document.getElementById('adjustType').value;
+                const amount = document.getElementById('adjustAmount').value;
+                const reason = document.getElementById('adjustReason').value;
+                
+                const result = await callAPI('admin_adjust_balance', {
+                    username,
+                    type,
+                    amount,
+                    reason
+                });
+                
+                if (result.success) {
+                    showAlert('Balance adjusted successfully', 'success');
+                    hideAdjustBalanceModal();
+                    loadUsers();
+                    loadDashboard();
+                } else {
+                    showAlert(result.error, 'error');
+                }
+            });
+            
+            // Change admin password
+            document.getElementById('changeAdminPasswordForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const currentPassword = document.getElementById('currentAdminPassword').value;
+                const newPassword = document.getElementById('newAdminPassword').value;
+                const confirmPassword = document.getElementById('confirmAdminPassword').value;
+                
+                if (newPassword !== confirmPassword) {
+                    showAlert('New passwords do not match', 'error');
+                    return;
+                }
+                
+                if (newPassword.length < 8) {
+                    showAlert('Password must be at least 8 characters', 'error');
+                    return;
+                }
+                
+                const result = await callAPI('admin_change_password', {
+                    currentPassword,
+                    newPassword
+                });
+                
+                if (result.success) {
+                    showAlert('Admin password changed successfully', 'success');
+                    document.getElementById('changeAdminPasswordForm').reset();
+                } else {
+                    showAlert(result.error, 'error');
+                }
+            });
+            
+            // User Type form
+            document.getElementById('userTypeForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = document.getElementById('editUserTypeId').value;
+                const name = document.getElementById('userTypeName').value;
+                const rate = document.getElementById('userTypeRate').value;
+                const status = document.getElementById('userTypeStatus').value;
+                
+                const action = id ? 'admin_update_user_type' : 'admin_add_user_type';
+                const data = id ? { id, name, rate, status } : { name, rate, status };
+                
+                const result = await callAPI(action, data);
+                
+                if (result.success) {
+                    showAlert('User type saved successfully', 'success');
+                    hideUserTypeModal();
+                    loadUserTypes();
+                    loadDashboard();
+                } else {
+                    showAlert(result.error, 'error');
+                }
+            });
+            
+            // Admin RED-X form inputs
+            document.getElementById('adminRedxMaxLogins').addEventListener('input', calculateAdminRedxPrice);
+            document.getElementById('adminRedxSendingLimit').addEventListener('change', calculateAdminRedxPrice);
+            document.getElementById('adminRedxUserType').addEventListener('change', updateAdminRedxRate);
+            document.getElementById('adminRedxExpiry').addEventListener('change', calculateAdminRedxPrice);
+        }
+        
+        // Dashboard functions
+        async function loadDashboard() {
+            const result = await callAPI('admin_get_stats');
+            if (result.success) {
+                const stats = result.stats;
+                document.getElementById('totalUsers').textContent = stats.totalUsers;
+                document.getElementById('totalBalance').textContent = '₹' + stats.totalBalance;
+                document.getElementById('totalDeposits').textContent = '₹' + stats.totalDeposits;
+                document.getElementById('pendingCount').textContent = stats.pendingTransactions;
+                document.getElementById('totalUserTypes').textContent = stats.totalUserTypes || 0;
+                document.getElementById('activePaymentMethods').textContent = stats.activePaymentMethods || 2;
+                
+                // Update Supabase status
+                document.getElementById('supabaseStatus').textContent = SUPABASE_URL && SUPABASE_ANON_KEY ? 'Active' : 'Check Config';
+                document.getElementById('supabaseStatus').className = SUPABASE_URL && SUPABASE_ANON_KEY ? 
+                    'badge badge-success' : 
+                    'badge badge-warning';
+                
+                // Update session time
+                updateSessionTime();
+            }
+        }
+        
+        async function loadUsers() {
+            const result = await callAPI('admin_get_users');
+            const tbody = document.getElementById('usersTableBody');
+            
+            if (result.success) {
+                allUsers = result.users;
+                tbody.innerHTML = '';
+                
+                if (result.users.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="py-16 text-center">
+                                <div class="flex flex-col items-center">
+                                    <i class="fas fa-users text-4xl text-gray-600 mb-4"></i>
+                                    <p class="text-gray-400">No users found</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                result.users.forEach(user => {
+                    const statusClass = user.Status === 'ACTIVE' ? 
+                        'badge-success' : 
+                        user.Status === 'SUSPENDED' ? 'badge-danger' : 'badge-warning';
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'table-row';
+                    row.innerHTML = `
+                        <td class="py-5 px-6">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 gradient-red rounded-full flex items-center justify-center text-white font-bold text-lg mr-4">
+                                    ${user.Username.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <div class="font-semibold text-white">${user.Username}</div>
+                                    <div class="text-sm text-gray-400">ID: ${user.ID}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="text-sm text-white">${user.WhatsApp || '--'}</div>
+                            <div class="text-xs text-gray-400">${user.Email || '--'}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-bold text-white text-lg">₹${user.Balance || 0}</div>
+                            <div class="text-xs text-gray-400">Deposits: ₹${user.TotalDeposits || 0}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <span class="badge ${statusClass}">
+                                ${user.Status}
+                            </span>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="flex space-x-3">
+                                <button onclick="showResetPasswordModal('${user.Username}')" 
+                                        class="text-yellow-400 hover:text-yellow-300 p-3 rounded-xl hover:bg-yellow-500/10 transition-all">
+                                    <i class="fas fa-key"></i>
+                                </button>
+                                <button onclick="deleteUser('${user.Username}')" 
+                                        class="text-red-400 hover:text-red-300 p-3 rounded-xl hover:bg-red-500/10 transition-all">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                // Also populate the admin RED-X user dropdown
+                const userSelect = document.getElementById('adminRedxUser');
+                userSelect.innerHTML = '<option value="">-- select user --</option>';
+                result.users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.Username;
+                    option.textContent = `${user.Username} (₹${user.Balance || 0})`;
+                    option.dataset.balance = user.Balance || 0;
+                    userSelect.appendChild(option);
+                });
+            }
+        }
+        
+        async function loadUserTypes() {
+            const result = await callAPI('admin_get_user_types');
+            const tbody = document.getElementById('userTypesTableBody');
+            
+            if (result.success) {
+                userTypes = result.userTypes;
+                tbody.innerHTML = '';
+                
+                if (result.userTypes.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="py-16 text-center">
+                                <div class="flex flex-col items-center">
+                                    <i class="fas fa-tags text-4xl text-gray-600 mb-4"></i>
+                                    <p class="text-gray-400">No user types found</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                result.userTypes.forEach(type => {
+                    const statusColors = {
+                        'AVAILABLE': 'badge-success',
+                        'MAINTENANCE': 'badge-warning',
+                        'NOT AVAILABLE': 'badge-danger',
+                        'COMING SOON': 'badge-info'
+                    };
+                    
+                    const lastUpdated = new Date(type.LastUpdated).toLocaleDateString();
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'table-row';
+                    row.innerHTML = `
+                        <td class="py-5 px-6">
+                            <div class="font-semibold text-white">${type.UserType}</div>
+                            <div class="text-sm text-gray-400">ID: ${type.ID}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-bold text-white text-lg">₹${type.Rate || 0}</div>
+                            <div class="text-xs text-gray-400">per login/day</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <span class="badge ${statusColors[type.Status] || 'badge-info'}">
+                                ${type.Status}
+                            </span>
+                        </td>
+                        <td class="py-5 px-6 text-sm text-gray-400">
+                            ${lastUpdated}
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="flex space-x-3">
+                                <button onclick="editUserType('${type.UserType}', ${type.Rate}, '${type.Status}')" 
+                                        class="text-red-400 hover:text-red-300 p-3 rounded-xl hover:bg-red-500/10 transition-all">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="deleteUserType('${type.UserType}')" 
+                                        class="text-red-400 hover:text-red-300 p-3 rounded-xl hover:bg-red-500/10 transition-all">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                // Also populate the admin RED-X user type dropdown
+                const typeSelect = document.getElementById('adminRedxUserType');
+                typeSelect.innerHTML = '<option value="">-- select user type --</option>';
+                result.userTypes.forEach(type => {
+                    if (type.Status === 'AVAILABLE') {
+                        const option = document.createElement('option');
+                        option.value = type.UserType;
+                        option.textContent = `${type.UserType} (₹${type.Rate})`;
+                        option.dataset.rate = type.Rate;
+                        typeSelect.appendChild(option);
+                    }
+                });
+            }
+        }
+        
+        // Payment Methods functions
+        async function loadPaymentMethods() {
+            try {
+                const result = await callAPI('admin_get_payment_methods');
+                if (result.success) {
+                    paymentMethods = result.paymentMethods;
+                    
+                    // Update UI
+                    document.getElementById('upiId').value = paymentMethods.UPI?.id || '';
+                    document.getElementById('upiEnabled').checked = paymentMethods.UPI?.enabled !== false;
+                    document.getElementById('upiIdDisplay').textContent = paymentMethods.UPI?.id || 'Not set';
+                    
+                    document.getElementById('binanceId').value = paymentMethods.BINANCE?.id || '';
+                    document.getElementById('binanceEnabled').checked = paymentMethods.BINANCE?.enabled !== false;
+                    document.getElementById('binanceIdDisplay').textContent = paymentMethods.BINANCE?.id || 'Not set';
+                }
+            } catch (error) {
+                console.error('Failed to load payment methods:', error);
+            }
+        }
+        
+        function updatePaymentMethod(method) {
+            const idInput = document.getElementById(method.toLowerCase() + 'Id');
+            const enabledInput = document.getElementById(method.toLowerCase() + 'Enabled');
+            const displayElement = document.getElementById(method.toLowerCase() + 'IdDisplay');
+            
+            displayElement.textContent = idInput.value || 'Not set';
+        }
+        
+        async function savePaymentMethod(method) {
+            const id = document.getElementById(method.toLowerCase() + 'Id').value;
+            const enabled = document.getElementById(method.toLowerCase() + 'Enabled').checked;
+            
+            const result = await callAPI('admin_update_payment_method', {
+                method: method,
+                id: id,
+                enabled: enabled
+            });
+            
+            if (result.success) {
+                showAlert(`${method} settings saved successfully`, 'success');
+                paymentMethods[method] = { id, enabled };
+            } else {
+                showAlert(result.error, 'error');
+            }
+        }
+        
+        async function loadPendingTransactions() {
+            const result = await callAPI('admin_get_pending');
+            const tbody = document.getElementById('pendingTableBody');
+            
+            if (result.success) {
+                tbody.innerHTML = '';
+                
+                if (result.transactions.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="py-16 text-center">
+                                <div class="flex flex-col items-center">
+                                    <i class="fas fa-check-circle text-4xl text-green-400 mb-4"></i>
+                                    <p class="text-gray-400">No pending transactions</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                result.transactions.forEach(trans => {
+                    const date = new Date(trans.Timestamp).toLocaleDateString();
+                    
+                    // Check for screenshot proof - Supabase or Drive
+                    let screenshotBtn = '--';
+                    if (trans.SupabaseUrl) {
+                        screenshotBtn = `
+                            <button onclick="viewSupabaseScreenshot('${trans.ID}', '${trans.SupabaseUrl}')" 
+                                    class="text-red-400 hover:text-red-300 p-3 rounded-xl hover:bg-red-500/10 transition-all">
+                                <i class="fas fa-eye"></i>
+                            </button>`;
+                    } else if (trans.DriveFileId) {
+                        screenshotBtn = `
+                            <button onclick="viewDriveScreenshot('${trans.ID}', '${trans.DriveFileId}')" 
+                                    class="text-red-400 hover:text-red-300 p-3 rounded-xl hover:bg-red-500/10 transition-all">
+                                <i class="fas fa-eye"></i>
+                            </button>`;
+                    } else if (trans.Screenshot) {
+                        screenshotBtn = `
+                            <a href="${trans.Screenshot}" target="_blank" 
+                               class="text-red-400 hover:text-red-300 p-3 rounded-xl hover:bg-red-500/10 transition-all inline-block">
+                                <i class="fas fa-external-link-alt"></i>
+                            </a>`;
+                    }
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'table-row';
+                    row.innerHTML = `
+                        <td class="py-5 px-6">
+                            <div class="font-semibold text-white">${trans.ID}</div>
+                            <div class="text-xs text-gray-400">${trans.Reference || '--'}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-semibold text-white">${trans.Username}</div>
+                            <div class="text-xs text-gray-400">${trans.PaymentMethod}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-bold ${trans.PaymentMethod === 'BINANCE' ? 'text-green-400' : 'text-white'} text-lg">
+                                ${trans.PaymentMethod === 'BINANCE' ? '$' : '₹'}${trans.Amount}
+                            </div>
+                        </td>
+                        <td class="py-5 px-6">
+                            ${screenshotBtn}
+                        </td>
+                        <td class="py-5 px-6 text-sm text-gray-400">
+                            ${date}
+                        </td>
+                        <td class="py-5 px-6">
+                            <button onclick="viewTransaction(${trans.ID})" 
+                                    class="btn-primary px-5 py-2 text-sm">
+                                Review
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+        
+        async function loadPasswordResets() {
+            const result = await callAPI('admin_get_resets');
+            const tbody = document.getElementById('resetsTableBody');
+            
+            if (result.success) {
+                tbody.innerHTML = '';
+                
+                if (result.resets.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="py-16 text-center">
+                                <div class="flex flex-col items-center">
+                                    <i class="fas fa-key text-4xl text-gray-600 mb-4"></i>
+                                    <p class="text-gray-400">No password resets</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                result.resets.forEach(reset => {
+                    const date = new Date(reset.Timestamp).toLocaleString();
+                    const expiry = new Date(reset.Expiry).toLocaleString();
+                    const statusColors = {
+                        'COMPLETED': 'badge-success',
+                        'PENDING': 'badge-warning',
+                        'GENERATED': 'badge-info'
+                    };
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'table-row';
+                    row.innerHTML = `
+                        <td class="py-5 px-6 text-sm text-gray-400">
+                            ${date}
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-semibold text-white">${reset.Username}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="text-sm text-white">${reset.WhatsApp || '--'}</div>
+                            <div class="text-xs text-gray-400">${reset.Email || '--'}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <code class="text-sm bg-gray-900/50 px-3 py-2 rounded-lg border border-gray-800 text-yellow-400">${reset.TempPassword || '--'}</code>
+                        </td>
+                        <td class="py-5 px-6">
+                            <span class="badge ${statusColors[reset.Status] || 'badge-info'}">
+                                ${reset.Status}
+                            </span>
+                        </td>
+                        <td class="py-5 px-6">
+                            ${reset.Status === 'PENDING' ? `
+                            <button onclick="markResetComplete('${reset.Username}')" 
+                                    class="btn-primary px-5 py-2 text-sm bg-gradient-to-r from-green-500 to-teal-600">
+                                Complete
+                            </button>
+                            ` : ''}
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+        
+        async function loadAllTransactions() {
+            const result = await callAPI('admin_get_all_transactions');
+            const tbody = document.getElementById('transactionsTableBody');
+            
+            if (result.success && result.transactions) {
+                tbody.innerHTML = '';
+                
+                if (result.transactions.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="py-16 text-center">
+                                <div class="flex flex-col items-center">
+                                    <i class="fas fa-exchange-alt text-4xl text-gray-600 mb-4"></i>
+                                    <p class="text-gray-400">No transactions found</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                result.transactions.forEach(trans => {
+                    const date = new Date(trans.Timestamp).toLocaleString();
+                    const statusColors = {
+                        'APPROVED': 'badge-success',
+                        'PENDING': 'badge-warning',
+                        'REJECTED': 'badge-danger',
+                        'COMPLETED': 'badge-info'
+                    };
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'table-row';
+                    row.innerHTML = `
+                        <td class="py-5 px-6 text-sm text-gray-400">
+                            ${trans.ID}
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-semibold text-white">${trans.Username}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="text-sm text-white">${trans.Type}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-bold text-white text-lg">₹${trans.Amount}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <span class="badge ${statusColors[trans.Status] || 'badge-info'}">
+                                ${trans.Status}
+                            </span>
+                        </td>
+                        <td class="py-5 px-6 text-sm text-gray-400">
+                            ${date}
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-16 text-center">
+                            <div class="flex flex-col items-center">
+                                <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                <p class="text-gray-400">Loading transactions...</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        async function loadWalletLogs() {
+            const result = await callAPI('admin_get_wallet_logs');
+            const tbody = document.getElementById('walletLogsTableBody');
+            
+            if (result.success && result.logs) {
+                tbody.innerHTML = '';
+                
+                if (result.logs.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="py-16 text-center">
+                                <div class="flex flex-col items-center">
+                                    <i class="fas fa-wallet text-4xl text-gray-600 mb-4"></i>
+                                    <p class="text-gray-400">No wallet logs found</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                result.logs.forEach(log => {
+                    const date = new Date(log.Timestamp).toLocaleString();
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'table-row';
+                    row.innerHTML = `
+                        <td class="py-5 px-6 text-sm text-gray-400">
+                            ${date}
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-semibold text-white">${log.WalletUser}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="text-sm text-white">${log.RedxUsername || '--'}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="text-sm text-white">${log.Type}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-bold text-white text-lg">₹${log.Amount}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="text-sm">
+                                <span class="text-red-400">₹${log.OldBalance || 0}</span>
+                                <i class="fas fa-arrow-right mx-3 text-gray-600"></i>
+                                <span class="text-green-400">₹${log.NewBalance || 0}</span>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-16 text-center">
+                            <div class="flex flex-col items-center">
+                                <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                <p class="text-gray-400">Loading wallet logs...</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        async function loadAllReceipts() {
+            const result = await callAPI('admin_get_all_receipts');
+            const tbody = document.getElementById('receiptsTableBody');
+            
+            if (result.success && result.receipts) {
+                tbody.innerHTML = '';
+                
+                if (result.receipts.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="py-16 text-center">
+                                <div class="flex flex-col items-center">
+                                    <i class="fas fa-receipt text-4xl text-gray-600 mb-4"></i>
+                                    <p class="text-gray-400">No receipts found</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                result.receipts.forEach(receipt => {
+                    const date = new Date(receipt.Timestamp).toLocaleString();
+                    const statusClass = receipt.Status === 'COMPLETED' ? 
+                        'badge-success' : 'badge-warning';
+                    
+                    const row = document.createElement('tr');
+                    row.className = 'table-row';
+                    row.innerHTML = `
+                        <td class="py-5 px-6 text-sm text-gray-400">
+                            ${date}
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-semibold text-white">${receipt.Username}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="text-sm text-white">${receipt.RedxUsername || '--'}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="text-sm text-white">${receipt.UserType || '--'}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <div class="font-bold text-white text-lg">₹${receipt.Amount || 0}</div>
+                            <div class="text-xs text-gray-400">Rate: ₹${receipt.Rate || 0}</div>
+                        </td>
+                        <td class="py-5 px-6">
+                            <span class="badge ${statusClass}">
+                                ${receipt.Status}
+                            </span>
+                        </td>
+                        <td class="py-5 px-6">
+                            ${receipt.PDF_URL ? `
+                            <a href="${receipt.PDF_URL}" target="_blank" 
+                               class="text-red-400 hover:text-red-300 p-3 rounded-xl hover:bg-red-500/10 transition-all inline-block">
+                                <i class="fas fa-download"></i>
+                            </a>
+                            ` : '--'}
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-16 text-center">
+                            <div class="flex flex-col items-center">
+                                <i class="fas fa-spinner fa-spin text-3xl text-red-400 mb-4"></i>
+                                <p class="text-gray-400">Loading receipts...</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // User actions
+        function showAdjustBalanceModal() {
+            document.getElementById('adjustBalanceModal').classList.remove('hidden');
+        }
+        
+        function hideAdjustBalanceModal() {
+            document.getElementById('adjustBalanceModal').classList.add('hidden');
+            document.getElementById('adjustBalanceForm').reset();
+        }
+        
+        function deleteUser(username) {
+            if (confirm(`Are you sure you want to delete user ${username}?`)) {
+                callAPI('admin_delete_user', { username })
+                    .then(result => {
+                        if (result.success) {
+                            showAlert(`User ${username} deleted`, 'success');
+                            loadUsers();
+                        } else {
+                            showAlert(result.error, 'error');
+                        }
+                    });
+            }
+        }
+        
+        function showResetPasswordModal(username) {
+            if (confirm(`Reset password for ${username}? A temporary password will be generated.`)) {
+                callAPI('admin_reset_user_password', { username })
+                    .then(result => {
+                        if (result.success) {
+                            showAlert(`Password reset for ${username}. Temp: ${result.tempPassword}`, 'success');
+                        } else {
+                            showAlert(result.error, 'error');
+                        }
+                    });
+            }
+        }
+        
+        // User Type actions
+        function showAddUserTypeModal() {
+            document.getElementById('userTypeModalTitle').textContent = 'Add User Type';
+            document.getElementById('editUserTypeId').value = '';
+            document.getElementById('userTypeName').value = '';
+            document.getElementById('userTypeRate').value = '';
+            document.getElementById('userTypeStatus').value = 'AVAILABLE';
+            document.getElementById('userTypeModal').classList.remove('hidden');
+        }
+        
+        function editUserType(name, rate, status) {
+            document.getElementById('userTypeModalTitle').textContent = 'Edit User Type';
+            document.getElementById('editUserTypeId').value = name;
+            document.getElementById('userTypeName').value = name;
+            document.getElementById('userTypeRate').value = rate;
+            document.getElementById('userTypeStatus').value = status;
+            document.getElementById('userTypeModal').classList.remove('hidden');
+        }
+        
+        function hideUserTypeModal() {
+            document.getElementById('userTypeModal').classList.add('hidden');
+            document.getElementById('userTypeForm').reset();
+        }
+        
+        function deleteUserType(userType) {
+            if (confirm(`Are you sure you want to delete user type ${userType}?`)) {
+                callAPI('admin_delete_user_type', { userType })
+                    .then(result => {
+                        if (result.success) {
+                            showAlert(`User type ${userType} deleted`, 'success');
+                            loadUserTypes();
+                        } else {
+                            showAlert(result.error, 'error');
+                        }
+                    });
+            }
+        }
+        
+        // Admin Create RED-X Functions
+        function updateAdminUserBalance() {
+            const selectedUser = document.getElementById('adminRedxUser').value;
+            const selectedOption = document.getElementById('adminRedxUser').selectedOptions[0];
+            const balance = selectedOption ? selectedOption.dataset.balance : 0;
+            
+            document.getElementById('adminUserBalance').value = `₹${balance}`;
+            calculateAdminRedxPrice();
+        }
+        
+        function updateAdminRedxRate() {
+            const selectedType = document.getElementById('adminRedxUserType').value;
+            const selectedOption = document.getElementById('adminRedxUserType').selectedOptions[0];
+            const rate = selectedOption ? selectedOption.dataset.rate : 0;
+            
+            document.getElementById('adminRedxRate').value = rate;
+            calculateAdminRedxPrice();
+        }
+        
+        function calculateAdminRedxPrice() {
+            const logins = parseInt(document.getElementById('adminRedxMaxLogins').value || 1);
+            const limit = parseInt(document.getElementById('adminRedxSendingLimit').value || 50000);
+            const userType = document.getElementById('adminRedxUserType').value;
+            const expiry = document.getElementById('adminRedxExpiry').value;
+            const rate = parseFloat(document.getElementById('adminRedxRate').value) || 0;
+            
+            if (!expiry) {
+                document.getElementById('adminAmountDisplay').innerHTML = `
+                    <span class="text-3xl font-bold text-gray-400">₹0</span>
+                    <p class="text-sm text-gray-400 mt-3">Select expiry date first</p>
+                `;
+                return;
+            }
+            
+            // Days calculation
+            const today = new Date();
+            const exp = new Date(expiry + "T00:00:00");
+            let days = Math.ceil((exp - today) / (1000*60*60*24));
+            if (days < 1 || isNaN(days)) days = 1;
+            
+            // Base calculation
+            let base_inr = rate * logins * days;
+            
+            // Extra if limit > 50k
+            let extra_inr = 0;
+            if (limit > 50000) {
+                let extra_units = limit - 50000;
+                extra_inr = extra_units * 0.009 * logins * days;
+            }
+            
+            let total_inr = base_inr + extra_inr;
+            
+            // Update display
+            document.getElementById('adminAmountDisplay').innerHTML = `
+                <span class="text-3xl font-bold text-gradient-red">₹${total_inr.toFixed(2)}</span>
+                <p class="text-sm text-gray-400 mt-3">${days} day(s) × ${logins} login(s)</p>
+            `;
+            
+            return total_inr;
+        }
+        
+        async function createAdminRedxAccount() {
+            const username = document.getElementById('adminRedxUser').value;
+            const redxUsername = document.getElementById('adminRedxUsername').value;
+            const redxPassword = document.getElementById('adminRedxPassword').value;
+            const expiry = document.getElementById('adminRedxExpiry').value;
+            const maxLogins = document.getElementById('adminRedxMaxLogins').value;
+            const sendingLimit = document.getElementById('adminRedxSendingLimit').value;
+            const userType = document.getElementById('adminRedxUserType').value;
+            const rate = document.getElementById('adminRedxRate').value;
+            
+            // Validate
+            if (!username || !redxUsername || !redxPassword || !expiry || !maxLogins || !sendingLimit || !userType) {
+                showAlert('Please fill all required fields', 'error');
+                return;
+            }
+            
+            const amount = calculateAdminRedxPrice();
+            if (amount <= 0) {
+                showAlert('Please calculate the amount first', 'error');
+                return;
+            }
+            
+            // Check user balance
+            const selectedOption = document.getElementById('adminRedxUser').selectedOptions[0];
+            const userBalance = parseFloat(selectedOption ? selectedOption.dataset.balance : 0);
+            
+            if (userBalance < amount) {
+                showAlert(`User has insufficient balance. Required: ₹${amount}, Available: ₹${userBalance}`, 'error');
+                return;
+            }
+            
+            if (!confirm(`Create RED-X account for ${username}? ₹${amount} will be deducted from their wallet.`)) {
+                return;
+            }
+            
+            // Deduct from wallet
+            const deductionResult = await callAPI('admin_deduct_for_redx', {
+                username: username,
+                amount: amount,
+                redxUsername: redxUsername,
+                redxUserType: userType,
+                redxMaxLogins: maxLogins,
+                redxSendingLimit: sendingLimit,
+                redxExpiry: expiry
+            });
+            
+            if (!deductionResult.success) {
+                showAlert(`Payment failed: ${deductionResult.error}`, 'error');
+                return;
+            }
+            
+            // Submit to Google Form
+            const formData = new FormData();
+            formData.append('entry.471591185', redxUsername);
+            formData.append('entry.1056833641', redxPassword);
+            formData.append('entry.1554999079', expiry);
+            formData.append('entry.116645544', maxLogins);
+            formData.append('entry.335279083', sendingLimit);
+            formData.append('entry.1792865105', userType);
+            formData.append('entry.1606066464', rate);
+            
+            try {
+                await fetch(GOOGLE_FORM_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: formData
+                });
+                
+                // Create receipt
+                const receiptResult = await callAPI('admin_create_receipt', {
+                    username: username,
+                    redxUsername: redxUsername,
+                    userType: userType,
+                    rate: rate,
+                    amount: amount,
+                    transactionId: deductionResult.transactionId,
+                    expiry: expiry,
+                    maxLogins: maxLogins,
+                    sendingLimit: sendingLimit
+                });
+                
+                showAlert('RED-X account created successfully! PDF receipt generated.', 'success');
+                
+                // Reset form
+                document.getElementById('adminRedxForm').reset();
+                document.getElementById('adminUserBalance').value = '';
+                document.getElementById('adminRedxRate').value = '';
+                document.getElementById('adminAmountDisplay').innerHTML = `
+                    <span class="text-3xl font-bold text-gradient-red">₹0</span>
+                    <p class="text-sm text-gray-400 mt-3">Will be deducted from user's wallet</p>
+                `;
+                
+                // Refresh data
+                loadUsers();
+                loadDashboard();
+                loadWalletLogs();
+                loadAllReceipts();
+                
+            } catch (error) {
+                showAlert('Google Form submission failed, but payment was processed. Check receipts.', 'warning');
+                console.error('Google Form error:', error);
+            }
+        }
+        
+        // Transaction actions
+        function viewTransaction(transactionId) {
+            currentTransactionId = transactionId;
+            document.getElementById('transactionModal').classList.remove('hidden');
+            
+            // Fetch transaction details
+            callAPI('admin_get_transaction_details', { transactionId })
+                .then(result => {
+                    if (result.success) {
+                        const trans = result.transaction;
+                        const date = new Date(trans.Timestamp).toLocaleString();
+                        
+                        let screenshotHtml = '';
+                        if (trans.SupabaseUrl) {
+                            screenshotHtml = `
+                                <div class="mt-6">
+                                    <label class="block text-sm font-medium text-gray-300 mb-3">Screenshot Proof (Supabase)</label>
+                                    <button onclick="viewSupabaseScreenshot('${trans.ID}', '${trans.SupabaseUrl}')" 
+                                            class="flex items-center space-x-3 text-red-400 hover:text-red-300">
+                                        <i class="fas fa-eye"></i>
+                                        <span>View Screenshot</span>
+                                    </button>
+                                </div>
+                            `;
+                        } else if (trans.DriveFileId) {
+                            screenshotHtml = `
+                                <div class="mt-6">
+                                    <label class="block text-sm font-medium text-gray-300 mb-3">Screenshot Proof (Google Drive)</label>
+                                    <button onclick="viewDriveScreenshot('${trans.ID}', '${trans.DriveFileId}')" 
+                                            class="flex items-center space-x-3 text-red-400 hover:text-red-300">
+                                        <i class="fas fa-eye"></i>
+                                        <span>View Screenshot</span>
+                                    </button>
+                                </div>
+                            `;
+                        } else if (trans.Screenshot) {
+                            screenshotHtml = `
+                                <div class="mt-6">
+                                    <label class="block text-sm font-medium text-gray-300 mb-3">Screenshot Proof</label>
+                                    <a href="${trans.Screenshot}" target="_blank" 
+                                       class="flex items-center space-x-3 text-red-400 hover:text-red-300">
+                                        <i class="fas fa-external-link-alt"></i>
+                                        <span>View Proof</span>
+                                    </a>
+                                </div>
+                            `;
+                        }
+                        
+                        document.getElementById('transactionDetails').innerHTML = `
+                            <div class="glass-card p-5 mb-6">
+                                <div class="flex items-center">
+                                    <i class="fas fa-info-circle text-red-400 mr-3 text-xl"></i>
+                                    <span class="text-white font-medium">Transaction ID: ${transactionId}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-3">User</label>
+                                    <input type="text" value="${trans.Username}" readonly 
+                                           class="form-input bg-gray-900/50">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-3">Amount</label>
+                                    <input type="text" value="${trans.PaymentMethod === 'BINANCE' ? '$' : '₹'}${trans.Amount}" readonly 
+                                           class="form-input bg-gray-900/50">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-3">Payment Method</label>
+                                    <input type="text" value="${trans.PaymentMethod}" readonly 
+                                           class="form-input bg-gray-900/50">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-3">Reference</label>
+                                    <input type="text" value="${trans.Reference || '--'}" readonly 
+                                           class="form-input bg-gray-900/50">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-300 mb-3">Date</label>
+                                    <input type="text" value="${date}" readonly 
+                                           class="form-input bg-gray-900/50">
+                                </div>
+                            </div>
+                            ${screenshotHtml}
+                        `;
+                    } else {
+                        document.getElementById('transactionDetails').innerHTML = `
+                            <div class="glass-card p-5 bg-gradient-to-r from-red-500/10 to-pink-500/10 border-red-500/20">
+                                <div class="flex items-center">
+                                    <i class="fas fa-exclamation-circle text-red-400 mr-3 text-xl"></i>
+                                    <span class="text-white font-medium">Failed to load transaction details</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+        }
+        
+        function hideTransactionModal() {
+            document.getElementById('transactionModal').classList.add('hidden');
+            document.getElementById('transactionNotes').value = '';
+            currentTransactionId = null;
+        }
+        
+        async function approveTransaction() {
+            if (!currentTransactionId) return;
+            
+            const notes = document.getElementById('transactionNotes').value;
+            const result = await callAPI('admin_approve', {
+                transactionId: currentTransactionId,
+                notes: notes
+            });
+            
+            if (result.success) {
+                showAlert('Transaction approved successfully', 'success');
+                hideTransactionModal();
+                loadPendingTransactions();
+                loadDashboard();
+            } else {
+                showAlert(result.error, 'error');
+            }
+        }
+        
+        async function rejectTransaction() {
+            if (!currentTransactionId) return;
+            
+            const notes = document.getElementById('transactionNotes').value;
+            const result = await callAPI('admin_reject', {
+                transactionId: currentTransactionId,
+                notes: notes
+            });
+            
+            if (result.success) {
+                showAlert('Transaction rejected', 'success');
+                hideTransactionModal();
+                loadPendingTransactions();
+                loadDashboard();
+            } else {
+                showAlert(result.error, 'error');
+            }
+        }
+        
+        // Screenshot viewing
+        async function viewSupabaseScreenshot(transactionId, supabaseUrl) {
+            document.getElementById('screenshotModal').classList.remove('hidden');
+            
+            try {
+                // Get Supabase screenshot URL from backend
+                const result = await callAPI('admin_get_supabase_screenshot', { supabaseUrl });
+                
+                if (result.success && result.screenshotUrl) {
+                    document.getElementById('screenshotPreview').innerHTML = `
+                        <img src="${result.screenshotUrl}" alt="Screenshot Proof" 
+                             class="max-w-full h-auto rounded-2xl shadow-2xl">
+                        <div class="mt-8 text-center">
+                            <a href="${result.screenshotUrl}" target="_blank" 
+                               class="btn-primary inline-flex items-center space-x-3">
+                                <i class="fas fa-external-link-alt"></i>
+                                <span>Open in New Tab</span>
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    // Fallback to direct URL
+                    document.getElementById('screenshotPreview').innerHTML = `
+                        <img src="${supabaseUrl}" alt="Screenshot Proof" 
+                             class="max-w-full h-auto rounded-2xl shadow-2xl">
+                        <div class="mt-8 text-center">
+                            <a href="${supabaseUrl}" target="_blank" 
+                               class="btn-primary inline-flex items-center space-x-3">
+                                <i class="fas fa-external-link-alt"></i>
+                                <span>Open in New Tab</span>
+                            </a>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('screenshotPreview').innerHTML = `
+                    <div class="glass-card p-8 bg-gradient-to-r from-red-500/10 to-pink-500/10 border-red-500/20 text-center">
+                        <i class="fas fa-exclamation-circle text-red-400 text-4xl mb-4"></i>
+                        <p class="text-white text-lg mb-2">Error loading screenshot</p>
+                        <p class="text-gray-400">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        async function viewDriveScreenshot(transactionId, driveFileId) {
+            document.getElementById('screenshotModal').classList.remove('hidden');
+            
+            try {
+                // Get Drive screenshot URL from backend
+                const result = await callAPI('admin_get_screenshot', { driveFileId });
+                
+                if (result.success && result.screenshotUrl) {
+                    document.getElementById('screenshotPreview').innerHTML = `
+                        <img src="${result.screenshotUrl}" alt="Screenshot Proof" 
+                             class="max-w-full h-auto rounded-2xl shadow-2xl">
+                        <div class="mt-8 text-center">
+                            <a href="${result.screenshotUrl}" target="_blank" 
+                               class="btn-primary inline-flex items-center space-x-3">
+                                <i class="fas fa-external-link-alt"></i>
+                                <span>Open in New Tab</span>
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('screenshotPreview').innerHTML = `
+                        <div class="glass-card p-8 bg-gradient-to-r from-red-500/10 to-pink-500/10 border-red-500/20 text-center">
+                            <i class="fas fa-exclamation-circle text-red-400 text-4xl mb-4"></i>
+                            <p class="text-white text-lg mb-2">Failed to load screenshot</p>
+                            <p class="text-gray-400">No screenshot proof available for this transaction</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('screenshotPreview').innerHTML = `
+                    <div class="glass-card p-8 bg-gradient-to-r from-red-500/10 to-pink-500/10 border-red-500/20 text-center">
+                        <i class="fas fa-exclamation-circle text-red-400 text-4xl mb-4"></i>
+                        <p class="text-white text-lg mb-2">Error loading screenshot</p>
+                        <p class="text-gray-400">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function hideScreenshotModal() {
+            document.getElementById('screenshotModal').classList.add('hidden');
+        }
+        
+        // Password reset actions
+        async function markResetComplete(username) {
+            const result = await callAPI('admin_mark_reset_complete', { username });
+            
+            if (result.success) {
+                showAlert('Reset marked as complete', 'success');
+                loadPasswordResets();
+            } else {
+                showAlert(result.error, 'error');
+            }
+        }
+        
+        // Section navigation
+        function loadSection(section) {
+            // Hide all sections
+            document.querySelectorAll('main > div[id$="Section"]').forEach(s => {
+                s.classList.add('hidden');
+                s.classList.remove('content-section');
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(section + 'Section');
+            targetSection.classList.remove('hidden');
+            targetSection.classList.add('content-section');
+            
+            // Update page title
+            const titles = {
+                dashboard: 'Dashboard',
+                users: 'User Management',
+                userTypes: 'User Types',
+                paymentMethods: 'Payment Methods',
+                createRedx: 'Create RED-X User',
+                pending: 'Pending Approvals',
+                resets: 'Password Resets',
+                transactions: 'Transactions',
+                walletLogs: 'Wallet Logs',
+                receipts: 'All Receipts',
+                settings: 'Settings'
+            };
+            document.getElementById('pageTitle').textContent = titles[section] || section;
+            
+            // Load section data
+            switch(section) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'userTypes':
+                    loadUserTypes();
+                    break;
+                case 'paymentMethods':
+                    loadPaymentMethods();
+                    break;
+                case 'createRedx':
+                    loadUsers();
+                    loadUserTypes();
+                    break;
+                case 'pending':
+                    loadPendingTransactions();
+                    break;
+                case 'resets':
+                    loadPasswordResets();
+                    break;
+                case 'transactions':
+                    loadAllTransactions();
+                    break;
+                case 'walletLogs':
+                    loadWalletLogs();
+                    break;
+                case 'receipts':
+                    loadAllReceipts();
+                    break;
+            }
+            
+            // Close sidebar on mobile
+            if (window.innerWidth < 768) {
+                document.querySelector('.sidebar').classList.remove('active');
+            }
+        }
+        
+        // Session timer
+        function startSessionTimer() {
+            if (sessionTimer) clearInterval(sessionTimer);
+            
+            sessionTimer = setInterval(async () => {
+                if (adminToken) {
+                    const result = await callAPI('admin_validate', { token: adminToken });
+                    if (!result.success) {
+                        logout();
+                        showAlert('Session expired. Please login again.', 'warning');
+                    } else {
+                        updateSessionTime();
+                    }
+                }
+            }, 60000);
+        }
+        
+        function updateSessionTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('sessionTime').textContent = `Active • ${timeString}`;
+        }
+        
+        // Logout
+        function logout() {
+            adminToken = null;
+            currentAdmin = null;
+            sessionStorage.removeItem('adminToken');
+            sessionStorage.removeItem('adminUser');
+            
+            document.getElementById('dashboardPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('adminPassword').value = '';
+            
+            showLoginAlert('Logged out successfully', 'success');
+        }
+        
+        // Auto-logout after 2 hours
+        setTimeout(() => {
+            if (adminToken) {
+                logout();
+                showLoginAlert('Auto-logged out for security', 'warning');
+            }
+        }, 2 * 60 * 60 * 1000);
+        
+        // Expose functions to global scope
+        window.loadSection = loadSection;
+        window.logout = logout;
+        window.loadDashboard = loadDashboard;
+        window.loadUsers = loadUsers;
+        window.loadUserTypes = loadUserTypes;
+        window.loadPaymentMethods = loadPaymentMethods;
+        window.updatePaymentMethod = updatePaymentMethod;
+        window.savePaymentMethod = savePaymentMethod;
+        window.loadPendingTransactions = loadPendingTransactions;
+        window.loadPasswordResets = loadPasswordResets;
+        window.loadAllTransactions = loadAllTransactions;
+        window.loadWalletLogs = loadWalletLogs;
+        window.loadAllReceipts = loadAllReceipts;
+        window.showAdjustBalanceModal = showAdjustBalanceModal;
+        window.hideAdjustBalanceModal = hideAdjustBalanceModal;
+        window.deleteUser = deleteUser;
+        window.showResetPasswordModal = showResetPasswordModal;
+        window.showAddUserTypeModal = showAddUserTypeModal;
+        window.editUserType = editUserType;
+        window.hideUserTypeModal = hideUserTypeModal;
+        window.deleteUserType = deleteUserType;
+        window.updateAdminUserBalance = updateAdminUserBalance;
+        window.updateAdminRedxRate = updateAdminRedxRate;
+        window.calculateAdminRedxPrice = calculateAdminRedxPrice;
+        window.createAdminRedxAccount = createAdminRedxAccount;
+        window.viewTransaction = viewTransaction;
+        window.hideTransactionModal = hideTransactionModal;
+        window.approveTransaction = approveTransaction;
+        window.rejectTransaction = rejectTransaction;
+        window.viewSupabaseScreenshot = viewSupabaseScreenshot;
+        window.viewDriveScreenshot = viewDriveScreenshot;
+        window.hideScreenshotModal = hideScreenshotModal;
+        window.markResetComplete = markResetComplete;
+        window.toggleSidebar = toggleSidebar;
+    </script>
+</body>
+</html>
